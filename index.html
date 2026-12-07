@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout Log">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Workout Log</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--panel2:#243247;--text:#f4f7fb;--muted:#a9b6c8;--blue:#3987f6;--green:#20b66b;--line:#35445a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 2px 14px}.top h1{font-size:26px;margin:0}.sub,.muted,small{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat,.panel,.session{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{display:block;font-size:23px;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}.panel{margin-top:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row h2{font-size:18px;margin:0}.calendar-head{margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow{text-align:center;color:var(--muted);font-size:12px;padding:5px 0}.day{border:1px solid transparent;background:var(--panel2);border-radius:9px;min-height:52px;color:var(--text);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px}.day.selected{border-color:#fff}.day.today{outline:1px solid #71829b}.dots{display:flex;gap:4px;height:7px}.dot{width:7px;height:7px;border-radius:50%}.weight{background:var(--blue)}.cardio{background:var(--green)}button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 13px;font-weight:600}button.secondary{background:var(--panel2);color:var(--text)}button.danger{background:#73333b}.typebtn{flex:1;background:var(--panel2)}.typebtn.active.weight{background:#174c91}.typebtn.active.cardio{background:#12633e}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}input,textarea,select{width:100%;background:#0e1725;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text)}textarea{min-height:90px;resize:vertical}.session{margin-top:9px;border-left:4px solid var(--blue)}.session.cardio-border{border-left-color:var(--green)}.session pre{font:inherit;white-space:pre-wrap;margin:8px 0}.session small{display:block;margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.legend{display:flex;gap:15px;font-size:12px;color:var(--muted);margin-top:12px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.notice{font-size:12px;color:var(--muted);line-height:1.45}.empty{text-align:center;color:var(--muted);padding:22px 5px}.sectiongap{margin-top:16px}.toast{color:#8ce0b5;font-size:13px;min-height:18px}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>My Workouts</h1><div class="sub">Your personal fitness log</div></div><span>🏋️</span></header>
+<section class="stats">
+ <div class="stat"><span>Workout days</span><b id="statDays">0</b></div>
+ <div class="stat"><span>Sessions</span><b id="statSessions">0</b></div>
+ <div class="stat"><span>Total time</span><b id="statTime">0h 0m</b></div>
+</section>
+<section class="panel">
+ <div class="row calendar-head"><h2>Calendar</h2><div class="actions"><button class="secondary" id="prev">‹</button><b id="monthLabel"></b><button class="secondary" id="next">›</button></div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend"><span><i class="weight"></i>Weightlifting</span><span><i class="cardio"></i>Cardio</span></div>
+</section>
+<section class="panel">
+ <div class="row"><div><h2 id="selectedLabel">Today's workouts</h2><div class="sub" id="daySummary"></div></div><button id="showForm">＋ Add workout</button></div>
+ <form id="workoutForm" class="hidden">
+  <div class="field"><label for="date">Workout date</label><input id="date" type="date" required></div>
+  <div class="field"><label>Workout type</label><div class="actions"><button type="button" class="typebtn weight active" data-type="Weightlifting">Weightlifting</button><button type="button" class="typebtn cardio" data-type="Cardio">Cardio</button></div></div>
+  <div class="field"><label for="duration">Duration (minutes)</label><input id="duration" type="number" min="1" max="1440" value="45" required></div>
+  <div class="field"><label for="exercises">Exercises performed</label><textarea id="exercises" placeholder="Bench press – 3 sets&#10;Shoulder press – 3 sets&#10;Bicep curls – 3 sets" required></textarea></div>
+  <div class="field"><label for="notes">Notes (optional)</label><textarea id="notes" placeholder="Energy, intensity, personal records..."></textarea></div>
+  <div class="actions"><button type="submit">Save workout</button><button type="button" class="secondary" id="cancel">Cancel</button></div>
+  <p class="notice">You can save multiple separate sessions on the same day.</p>
+ </form>
+ <div class="sectiongap row"><h2>Sessions</h2><select id="filter" style="width:auto"><option>All</option><option>Weightlifting</option><option>Cardio</option></select></div>
+ <div id="sessions"></div>
+</section>
+<section class="panel">
+ <h2>Backup & restore</h2><p class="notice">Your workouts are saved on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+ <div class="actions"><button class="secondary" id="export">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input class="hidden" id="importFile" type="file" accept="application/json"></div>
+ <p class="toast" id="toast" aria-live="polite"></p>
+</section>
+<p class="notice" style="text-align:center;margin:18px 0">Saved privately in this browser on this device. No account required.</p>
+</main>
+<script>
+const DB='workout-log-db', STORE='sessions'; let db, selected=localDate(), view=new Date(), type='Weightlifting', sessions=[];
+function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(item){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(item);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function del(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function render(){
+ document.getElementById('statDays').textContent=new Set(sessions.map(x=>x.date)).size;
+ document.getElementById('statSessions').textContent=sessions.length;
+ const mins=sessions.reduce((a,x)=>a+x.duration,0);document.getElementById('statTime').textContent=`${Math.floor(mins/60)}h ${mins%60}m`;
+ renderCalendar();document.getElementById('selectedLabel').textContent=fmtDate(selected);const day=sessions.filter(x=>x.date===selected);
+ document.getElementById('daySummary').textContent=`${day.length} session${day.length===1?'':'s'} · ${day.reduce((a,x)=>a+x.duration,0)} minutes`;
+ const filter=document.getElementById('filter').value;const shown=day.filter(x=>filter==='All'||x.type===filter);
+ document.getElementById('sessions').innerHTML=shown.length?shown.map(x=>`<article class="session ${x.type==='Cardio'?'cardio-border':''}"><div class="row"><b>${x.type==='Cardio'?'🟢':'🔵'} ${x.type}</b><div class="actions"><b>${x.duration} min</b><button class="danger" data-delete="${esc(x.id)}" aria-label="Delete workout">Delete</button></div></div><pre>${esc(x.exercises)}</pre>${x.notes?`<small>Notes: ${esc(x.notes)}</small>`:''}</article>`).join(''):'<div class="empty">No workouts logged for this day.</div>';
+}
+function renderCalendar(){
+ const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ document.getElementById('monthLabel').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div></div>';
+ for(let d=1;d<=n;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, items=sessions.filter(x=>x.date===key),w=items.some(x=>x.type==='Weightlifting'),c=items.some(x=>x.type==='Cardio');h+=`<button class="day ${selected===key?'selected':''} ${key===localDate()?'today':''}" data-day="${key}"><span>${d}</span><span class="dots">${w?'<i class="dot weight"></i>':''}${c?'<i class="dot cardio"></i>':''}</span></button>`}
+ document.getElementById('calendar').innerHTML=h;
+}
+async function refresh(){sessions=await all();sessions.sort((a,b)=>a.date.localeCompare(b.date));render()}
+document.getElementById('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCalendar()};
+document.getElementById('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCalendar()};
+document.getElementById('calendar').onclick=e=>{const b=e.target.closest('[data-day]');if(b){selected=b.dataset.day;document.getElementById('date').value=selected;render()}};
+document.getElementById('showForm').onclick=()=>{document.getElementById('workoutForm').classList.toggle('hidden');document.getElementById('date').value=selected};
+document.getElementById('cancel').onclick=()=>document.getElementById('workoutForm').classList.add('hidden');
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b))});
+document.getElementById('workoutForm').onsubmit=async e=>{e.preventDefault();const duration=Number(document.getElementById('duration').value);if(!duration||duration<1)return;selected=document.getElementById('date').value;await put({id:crypto.randomUUID(),date:selected,type,duration,exercises:document.getElementById('exercises').value.trim(),notes:document.getElementById('notes').value.trim()});document.getElementById('exercises').value='';document.getElementById('notes').value='';document.getElementById('workoutForm').classList.add('hidden');view=new Date(selected+'T12:00:00');await refresh()};
+document.getElementById('sessions').onclick=async e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('Delete this workout session?')){await del(b.dataset.delete);await refresh()}};
+document.getElementById('filter').onchange=render;
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),sessions},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`workout-backup-${localDate()}.json`;a.click();URL.revokeObjectURL(a.href);document.getElementById('toast').textContent='Backup exported.'};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.sessions))throw Error();for(const s of data.sessions){if(s.id&&s.date&&['Cardio','Weightlifting'].includes(s.type)&&Number(s.duration)>0)await put(s)}await refresh();document.getElementById('toast').textContent='Backup imported.'}catch{document.getElementById('toast').textContent='Could not read that backup file.'}e.target.value=''};
+(async()=>{try{db=await openDB();await refresh();document.getElementById('date').value=selected;if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){document.getElementById('sessions').textContent='Storage could not be opened in this browser.'}})();
+</script></body></html>
